@@ -48,3 +48,22 @@ The first runtime-oriented source patch is stored at `patches/core/src/main/java
 - `DuLieuNguoiChoi` constructor reads identity, currencies and related state from `State_Management.getUserResponse()`, so a valid local `UserResponse` and a deliberate offline initialization path are prerequisites.
 - `Main.dispose()` currently performs remote item and player saves. Offline mode must branch before these calls and persist the complete player state locally instead.
 - `ManHinhKhoiDong.checkUpdate()` makes a network request, but has an 8-second transition timeout; this is not the primary offline blocker. Login/profile and gameplay state are.
+
+
+## First solo-mode implementation pass (2026-12-22)
+
+The repository now carries an initial source overlay for a local-only entry path:
+
+- `SoloMode` bootstraps a local `UserResponse` and sets currency fields to `Long.MAX_VALUE` (the current upstream player model stores these as signed 64-bit integers, so mathematically infinite balances cannot be represented).
+- `Main.create()` skips profile HTTP login in solo mode; `Main.dispose()` skips remote item/player save calls.
+- The first menu action enters the Nhà Gôhan map directly; `MapCoBan.khoiTao()` skips remote NPC retrieval in solo mode.
+- Socket connect and the exposed multiplayer socket action methods are guarded in solo mode.
+- The Nhà Gôhan player initialization applies 1,000,000 HP/KI, 250,000 base damage and 50 armor/reduction fields before constructing the player-data model.
+
+Important limitations still open (do not mark as complete):
+
+- NPCs are not yet supplied by a local data pack on the Nhà Gôhan map, and quest/boss progression has not been audited for offline dependencies.
+- A complete local save/load model for map position, inventory, equipment, skills and progression is not implemented. The current profile is a bootstrap, not durable game saving.
+- Lifesteal 100% and TNSM 500% have not been connected to the actual damage/experience award formulas.
+- The requested costume and 9-star cloth set have not been mapped to valid upstream item IDs or equipped.
+- The debug APK build is compile validation only; Android device launch and offline play must be tested before claiming playable completion.

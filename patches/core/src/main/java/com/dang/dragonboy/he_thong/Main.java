@@ -22,6 +22,7 @@ public class Main extends Game {
 
     @Override
     public void create() {
+        // PID file helper removed for Android API compatibility.
         AssetsDemo.loadOnce();
 
         assetManager = new AssetManager();
@@ -47,6 +48,9 @@ public class Main extends Game {
         // hoặc dùng màn hình khởi động rồi mới vào game
          this.setScreen(new ManHinhKhoiDong(this));
 
+        if (SoloMode.isEnabled()) {
+            SoloMode.bootstrap();
+        } else {
         Map<String, String> savedUser = LocalStorage.loadLastUser();
         if (savedUser != null) {
             String token = savedUser.get("access_token");
@@ -69,6 +73,7 @@ public class Main extends Game {
         } else {
             System.out.println("Chưa có người dùng nào, yêu cầu đăng nhập");
         }
+        }
         State_Management.game = this;
     }
 
@@ -79,6 +84,7 @@ public class Main extends Game {
 
     @Override
     public void dispose() {
+        if (!SoloMode.isEnabled()) {
         UserResponse currentUser = State_Management.getUserResponse();
         // Check xem vào màn hình menu chưa, hoặc có currenUser chưa
         if (currentUser != null) {
@@ -174,6 +180,8 @@ public class Main extends Game {
             }
         }
 
+        }
+
         if (assetManager != null) {
             assetManager.dispose();
         }
@@ -184,4 +192,21 @@ public class Main extends Game {
         }
     }
 
+    private static void savePid() {
+        try {
+            java.nio.file.Path appDir = java.nio.file.Paths.get("app");
+            if (!java.nio.file.Files.exists(appDir)) {
+                System.out.println("Chạy ở môi trường dev, bỏ qua lưu PID");
+                return;
+            }
+            long pid = ProcessHandle.current().pid();
+            java.nio.file.Files.writeString(
+                appDir.resolve("app.pid"),
+                String.valueOf(pid)
+            );
+            System.out.println("Saved PID: " + pid);
+        } catch (Exception e) {
+            System.err.println("Không thể lưu PID: " + e.getMessage());
+        }
+    }
 }

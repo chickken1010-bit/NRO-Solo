@@ -31,3 +31,20 @@ Audited branch: `master`
 
 ## Build baseline
 A GitHub Actions workflow in this repository checks out the upstream source, supplies only the upstream example placeholder config (no credentials), and runs `:android:assembleDebug`. A successful baseline build proves only that the upstream Android client compiles; it does not prove offline functionality or the solo buffs.
+
+
+## Android compatibility patch (2026-12-22)
+
+The first runtime-oriented source patch is stored at `patches/core/src/main/java/com/dang/dragonboy/he_thong/Main.java` and is overlaid onto the upstream checkout by GitHub Actions before compilation.
+
+- Removed the startup call to `savePid()` and the helper that used `java.nio.file` and `ProcessHandle.current()`.
+- The upstream Android module declares minSdk 21. The PID helper relies on Java APIs that are not available across that minimum Android API level (notably `ProcessHandle`, and `java.nio.file` is not available on older Android releases). Calling it unconditionally from `Main.create()` risks a startup crash on supported older devices.
+- This patch only removes a development-only PID file side effect. It does not implement offline login, local progression, or buff application.
+- The updated workflow copies the patch into the upstream checkout and builds the patched APK. A successful compile confirms patch integration at compile time only; device startup still needs testing.
+
+## Offline architecture blockers confirmed in source
+
+- `Main.create()` restores only username/token and immediately calls `ApiService.getProfile(token)`; without a successful profile response, it never populates `State_Management.userResponse`.
+- `DuLieuNguoiChoi` constructor reads identity, currencies and related state from `State_Management.getUserResponse()`, so a valid local `UserResponse` and a deliberate offline initialization path are prerequisites.
+- `Main.dispose()` currently performs remote item and player saves. Offline mode must branch before these calls and persist the complete player state locally instead.
+- `ManHinhKhoiDong.checkUpdate()` makes a network request, but has an 8-second transition timeout; this is not the primary offline blocker. Login/profile and gameplay state are.

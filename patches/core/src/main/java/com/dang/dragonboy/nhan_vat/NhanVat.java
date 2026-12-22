@@ -271,9 +271,8 @@ public class NhanVat {
     }
 
     // chi so chinh
-    /** Applies the fixed starter combat stats for the local solo profile. */
+    /** Applies the requested boosted starter combat stats to the player's character. */
     public void applySoloBuff() {
-        if (!com.dang.dragonboy.he_thong.SoloMode.isEnabled()) return;
         sucManh = 40_999_999_999L;
         HpGoc = 1_000_000; HpNhanVat = 1_000_000; HpHienTai = 1_000_000;
         KiGoc = 1_000_000; KiNhanVat = 1_000_000; KiHienTai = 1_000_000;

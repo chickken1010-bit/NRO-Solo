@@ -1,0 +1,19 @@
+# Gradle / Android
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+
+# Local secrets and signing material
+secrets.properties
+**/secrets.properties
+*.jks
+*.keystore
+key.properties
+
+# Generated packages
+*.apk
+*.aab
+*.dex

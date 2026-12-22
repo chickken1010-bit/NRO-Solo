@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/android-baseline.yml"
       - "config/**"
+      - "patches/**"
       - "docs/**"
       - "README.md"
 
@@ -41,18 +42,21 @@ jobs:
         working-directory: upstream
         run: chmod +x gradlew
 
+      - name: Apply NRO Solo Android compatibility patches
+        run: cp -R nro-solo/patches/. upstream/
+
       - name: Provide non-secret placeholder config for baseline compilation
         working-directory: upstream
         run: cp core/src/main/resources/secrets.properties.example core/src/main/resources/secrets.properties
 
-      - name: Build Android debug APK (upstream baseline)
+      - name: Build Android debug APK (NRO Solo patched)
         working-directory: upstream
         run: ./gradlew --no-daemon :android:assembleDebug
 
       - name: Upload baseline APK
         uses: actions/upload-artifact@v4
         with:
-          name: nro-upstream-android-debug-baseline
+          name: nro-solo-android-debug-patched
           path: upstream/android/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14

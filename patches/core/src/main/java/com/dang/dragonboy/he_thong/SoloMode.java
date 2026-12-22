@@ -2,9 +2,9 @@ package com.dang.dragonboy.he_thong;
 
 import com.dang.dragonboy.network.DTO.UserResponse;
 
-/** Local-only profile bootstrap for the single-player build. */
+/** Online game mode: retain the upstream account, API, map and socket flow. */
 public final class SoloMode {
-    private static final boolean ENABLED = true;
+    private static final boolean ENABLED = false;
     private static final String PLAYER_NAME = "Chiến binh";
     private SoloMode() {}
     public static boolean isEnabled() { return ENABLED; }

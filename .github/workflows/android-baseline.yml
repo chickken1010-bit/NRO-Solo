@@ -41,6 +41,10 @@ jobs:
         working-directory: upstream
         run: chmod +x gradlew
 
+      - name: Provide non-secret placeholder config for baseline compilation
+        working-directory: upstream
+        run: cp core/src/main/resources/secrets.properties.example core/src/main/resources/secrets.properties
+
       - name: Build Android debug APK (upstream baseline)
         working-directory: upstream
         run: ./gradlew --no-daemon :android:assembleDebug
